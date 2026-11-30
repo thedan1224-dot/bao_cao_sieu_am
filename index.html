@@ -107,9 +107,9 @@ const DEF0=()=>({
  co4:"Tel: 0228 8606 088 * Mobi: 097 8564 468",co5:"Website: vicocasting.com * Email: thangloind@gmail.com",
  logo:"",cust:"",date:TODAY,no:gen(TODAY),noAuto:true,font:"Times New Roman",
  eq:{brand:"OLYMPUS",model:"EP650-LX-EEE-K",sn:"23160120",cable:"BNC - LEMO",couplant:"Starch"},
- pr:{brand:"OLYMPUS",model:"0°",sn:"1516192",freq:"1 MHz",size:"Ø0.5”"},
+ pr:{type:"1",brand:"OLYMPUS",model:"0°",sn:"1516192",freq:"1 MHz",size:"Ø0.5”"},
  cal:{block:"I.I.W.V1",sn:"184722",ref:"Same material",tech:"Phản hồi / ECHO",range:""},
- pr2:{brand:"",model:"",sn:"",freq:"",size:""},use2:false,items:[ITEM()],insp:"",tech:"",appr:""
+ pr2:{type:"1",brand:"",model:"",sn:"",freq:"",size:""},use2:false,items:[ITEM()],insp:"",tech:"",appr:""
 });
 const DEF=()=>{const d=DEF0();d.lib={eq:[{...d.eq}],pr:[{...d.pr}],cal:[{...d.cal}]};return d};
 const norm=s=>{s=Object.assign(DEF(),s);if(!s.items){const o=ITEM(s.date||"");["name","mat","prod","zones","defects","imgs","concl"].forEach(k=>{if(s[k]!==undefined)o[k]=s[k]});s.items=[o]}if(!s.no||s.no==="KSCL")s.no=gen(s.date);s.noAuto=s.no===gen(s.date);return s};
@@ -125,6 +125,7 @@ const TYPES=[["SK","Co ngót / Shrinkage"],["SI","Ngậm xỉ / Slag Inclusion"]
 const LS={eq:"",pr:"",pr2:"",cal:""};
 const LG=g=>g==="pr2"?"pr":g;
 const lab=(g,o)=>(g=LG(g),g==="eq"?[o.brand,o.model,o.sn]:g==="pr"?[o.brand,o.model,o.sn,o.freq]:[o.block,o.sn]).filter(Boolean).join(" · ");
+const TS=k=>`<label class="f"><span>Loại biến tử / Element type</span><select data-k="${k}">${[["1","Một biến tử / Normal element"],["2","Hai biến tử / Dual element"]].map(o=>`<option value="${o[0]}" ${(get(k)||"1")===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></label>`;
 const sel=g=>`<div class="pre noprint"><select data-pick="${g}"><option value="">— Chọn từ danh sách —</option>${S.lib[LG(g)].map((o,i)=>`<option value="${i}" ${String(i)===String(LS[g])?"selected":""}>${esc(lab(g,o))}</option>`).join("")}</select><button class="x2" data-lib="save:${g}" title="Lưu thiết bị đang nhập vào danh sách">＋ Lưu</button><button class="x2" data-lib="del:${g}" title="Xóa thiết bị đang chọn khỏi danh sách">Xóa</button></div>`;
 function libAct(a){const[act,g]=a.split(":");const L=S.lib[LG(g)];
  if(act==="save"){const t=lab(g,S[g]);if(!t){alert("Hãy nhập thông tin thiết bị trước khi lưu.");return}
@@ -170,7 +171,7 @@ $("doc").innerHTML=`
 <label class="noprint" style="display:block;margin:4px 0"><input type="checkbox" data-k="use2" style="width:auto" ${S.use2?"checked":""}> Dùng 2 đầu dò / Use 2 probes</label>
 <div class="g ${S.use2?"g4":"g3"}">
  <div class="col"><b>Thiết bị siêu âm / UT machine</b>${sel("eq")}${F("Hãng / Brand","eq.brand")}${F("Kiểu / Model","eq.model")}${F("Số seri / Seri No","eq.sn")}${F("Cáp / Cable","eq.cable")}${F("Chất tiếp âm / Couplant","eq.couplant")}</div>
- <div class="col"><b>${S.use2?"Đầu dò 1 / Probe 1":"Đầu dò / Transducer probe"}</b>${sel("pr")}${F("Hãng / Brand","pr.brand")}${F("Kiểu / Model","pr.model")}${F("Số seri / Seri No","pr.sn")}${F("Tần số / Frequency","pr.freq")}${F("Kích thước biến tử / Size","pr.size")}</div>${S.use2?`<div class="col"><b>Đầu dò 2 / Probe 2</b>${sel("pr2")}${F("Hãng / Brand","pr2.brand")}${F("Kiểu / Model","pr2.model")}${F("Số seri / Seri No","pr2.sn")}${F("Tần số / Frequency","pr2.freq")}${F("Kích thước biến tử / Size","pr2.size")}</div>`:""}
+ <div class="col"><b>${S.use2?"Đầu dò 1 / Probe 1":"Đầu dò / Transducer probe"}</b>${sel("pr")}${TS("pr.type")}${F("Hãng / Brand","pr.brand")}${F("Kiểu / Model","pr.model")}${F("Số seri / Seri No","pr.sn")}${F("Tần số / Frequency","pr.freq")}${F("Kích thước biến tử / Size","pr.size")}</div>${S.use2?`<div class="col"><b>Đầu dò 2 / Probe 2</b>${sel("pr2")}${TS("pr2.type")}${F("Hãng / Brand","pr2.brand")}${F("Kiểu / Model","pr2.model")}${F("Số seri / Seri No","pr2.sn")}${F("Tần số / Frequency","pr2.freq")}${F("Kích thước biến tử / Size","pr2.size")}</div>`:""}
  <div class="col"><b>Khối chuẩn / Calibration</b>${sel("cal")}${F("Khối chuẩn / Cal. block","cal.block")}${F("Số seri / Seri No","cal.sn")}${F("Khối đối chứng / Ref. block","cal.ref")}${F("Kỹ thuật / Technique","cal.tech")}${F("Phạm vi màn hình / Range","cal.range")}</div>
 </div>
 <datalist id="grades"><option value="Thép SCW480"><option value="Thép SCW550"><option value="Thép SCW620"><option value="Thép SCS13"><option value="Thép SCS14"><option value="Thép SCS16"><option value="Thép ASTM A216 WCB"><option value="Thép ASTM A351 CF8M"></datalist>
@@ -244,7 +245,7 @@ function report(){const ck=b=>b?"☑":"☐";return `
 <h1 style="text-align:center">PHIẾU KIỂM TRA KẾT QUẢ SIÊU ÂM</h1><div class="sub" style="text-align:center;font-weight:700">ULTRASONIC TESTING RESULTS</div>
 <p>1. Khách hàng / Customer: <b>${v(S.cust)}</b><br>2. Ngày kiểm tra / Date: <b>${fd(S.date)}</b><br>3. Số lượng sản phẩm / Items: <b>${S.items.length}</b></p>
 <h3>Thông tin thiết bị / Equipment information</h3>
-<div class="g ${S.use2?"g2":"g3"}">${kv("Thiết bị siêu âm / UT machine",[["Hãng / Brand",S.eq.brand],["Kiểu / Model",S.eq.model],["Số seri / Seri No",S.eq.sn],["Cáp / Cable",S.eq.cable],["Chất tiếp âm / Couplant",S.eq.couplant]])}${[S.pr,...(S.use2?[S.pr2]:[])].map((q,i)=>kv(S.use2?"Đầu dò "+(i+1)+" / Probe "+(i+1):"Đầu dò / Transducer probe",[["Hãng / Brand",q.brand],["Kiểu / Model",q.model],["Số seri / Seri No",q.sn],["Tần số / Frequency",q.freq],["Kích thước / Size",q.size]])).join("")}${kv("Khối chuẩn / Calibration",[["Khối chuẩn / Cal. block",S.cal.block],["Số seri / Seri No",S.cal.sn],["Khối đối chứng / Ref. block",S.cal.ref],["Kỹ thuật / Technique",S.cal.tech],["Phạm vi / Range",S.cal.range]])}</div>
+<div class="g ${S.use2?"g2":"g3"}">${kv("Thiết bị siêu âm / UT machine",[["Hãng / Brand",S.eq.brand],["Kiểu / Model",S.eq.model],["Số seri / Seri No",S.eq.sn],["Cáp / Cable",S.eq.cable],["Chất tiếp âm / Couplant",S.eq.couplant]])}${[S.pr,...(S.use2?[S.pr2]:[])].map((q,i)=>kv(S.use2?"Đầu dò "+(i+1)+" / Probe "+(i+1):"Đầu dò / Transducer probe",[["Loại biến tử / Element",q.type==="2"?"Hai biến tử / Dual element":"Một biến tử / Normal element"],["Hãng / Brand",q.brand],["Kiểu / Model",q.model],["Số seri / Seri No",q.sn],["Tần số / Frequency",q.freq],["Kích thước / Size",q.size]])).join("")}${kv("Khối chuẩn / Calibration",[["Khối chuẩn / Cal. block",S.cal.block],["Số seri / Seri No",S.cal.sn],["Khối đối chứng / Ref. block",S.cal.ref],["Kỹ thuật / Technique",S.cal.tech],["Phạm vi / Range",S.cal.range]])}</div>
 ${S.items.map((it,n)=>`<section class="${n?"pb":""}">
 <h3>Sản phẩm ${n+1} / Item ${n+1}: ${v(it.name)}</h3>
 <table>${r4("Mác vật liệu / Material",v(it.mat.grade),"Số bản vẽ / Drawing No",v(it.mat.dwgno))}${r4("Điều kiện bề mặt / Surface",v(it.mat.surf),"Bản vẽ / Drawing",v(it.mat.dwg))}${r4("Làm sạch / Cleaning",v(it.mat.clean),"Số lượng / Qty",v(it.prod.qty))}${r4("Kích thước D×R×C / Size (mm)",dm(it.prod.L,it.prod.W,it.prod.H),"Khối lượng / Weight (kg)",v(it.prod.weight))}</table>
