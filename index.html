@@ -79,6 +79,7 @@ td.c{text-align:center}
 #rep section+section{margin-top:22px}#rep .cap{text-align:center;font-style:italic;font-size:12px}
 .sg{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-top:18px;gap:10px;break-inside:avoid}.sg .sp{height:70px}
 @media print{#rep{font-size:12pt}#rep .pb{break-before:page;margin-top:0}}
+.pre{display:flex;gap:4px;margin-bottom:6px}.pre select{font-size:12px;border:1px solid var(--line);min-width:0}.x2{border:1px solid var(--line);background:var(--soft);border-radius:4px;cursor:pointer;padding:0 8px;font:inherit;font-size:12px;white-space:nowrap;color:#14222c}
 </style>
 </head>
 <body>
@@ -100,7 +101,7 @@ const TODAY=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOStrin
 const gen=d=>"KSCL-"+(d||"").split("-").reverse().join("");
 const ITEM=()=>({name:"",mat:{grade:"Thép SCW480",surf:"Kim loại cơ bản / Base material",clean:"Chải sạch / Brushing",dwgno:"N/A",dwg:"Bản vẽ đính kèm / See attachment"},
  prod:{L:"",W:"",H:"",weight:"",qty:"1"},zones:[{name:"Vùng 1",L:"",W:"",H:"",scope:"Theo bản vẽ"}],defects:[],imgs:[],concl:""});
-const DEF=()=>({
+const DEF0=()=>({
  co1:"CÔNG TY TNHH THẮNG LỢI",co2:"NHÀ MÁY ĐÚC THÉP HỢP KIM CAO VICO",
  co3:"Địa chỉ: Số 5 - Đường N1 - CCN An Xá - TP. Nam Định - Nam Định",
  co4:"Tel: 0228 8606 088 * Mobi: 097 8564 468",co5:"Website: vicocasting.com * Email: thangloind@gmail.com",
@@ -110,6 +111,7 @@ const DEF=()=>({
  cal:{block:"I.I.W.V1",sn:"184722",ref:"Same material",tech:"Phản hồi / ECHO",range:""},
  items:[ITEM()],insp:"",tech:"",appr:""
 });
+const DEF=()=>{const d=DEF0();d.lib={eq:[{...d.eq}],pr:[{...d.pr}],cal:[{...d.cal}]};return d};
 const norm=s=>{s=Object.assign(DEF(),s);if(!s.items){const o=ITEM(s.date||"");["name","mat","prod","zones","defects","imgs","concl"].forEach(k=>{if(s[k]!==undefined)o[k]=s[k]});s.items=[o]}if(!s.no||s.no==="KSCL")s.no=gen(s.date);s.noAuto=s.no===gen(s.date);return s};
 let S=DEF();
 try{const s=localStorage.getItem("ut-report-v2");if(s)S=norm(JSON.parse(s))}catch(e){}
@@ -120,6 +122,15 @@ const set=(k,v)=>{const a=k.split(".");const l=a.pop();a.reduce((o,p)=>o[p],S)[l
 const I=(k,t="text",x="")=>`<input data-k="${k}" type="${t}" value="${esc(get(k))}" ${x}>`;
 const F=(l,k,t,x)=>`<label class="f"><span>${l}</span>${I(k,t,x)}</label>`;
 const TYPES=[["SK","Co ngót / Shrinkage"],["SI","Ngậm xỉ / Slag Inclusion"],["C","Nứt / Crack"],["P","Rỗ khí / Porosity"],["La","Tách lớp / Lamination"]];
+const LS={eq:"",pr:"",cal:""};
+const lab=(g,o)=>(g==="eq"?[o.brand,o.model,o.sn]:g==="pr"?[o.brand,o.model,o.sn,o.freq]:[o.block,o.sn]).filter(Boolean).join(" · ");
+const sel=g=>`<div class="pre noprint"><select data-pick="${g}"><option value="">— Chọn từ danh sách —</option>${S.lib[g].map((o,i)=>`<option value="${i}" ${String(i)===String(LS[g])?"selected":""}>${esc(lab(g,o))}</option>`).join("")}</select><button class="x2" data-lib="save:${g}" title="Lưu thiết bị đang nhập vào danh sách">＋ Lưu</button><button class="x2" data-lib="del:${g}" title="Xóa thiết bị đang chọn khỏi danh sách">Xóa</button></div>`;
+function libAct(a){const[act,g]=a.split(":");const L=S.lib[g];
+ if(act==="save"){const t=lab(g,S[g]);if(!t){alert("Hãy nhập thông tin thiết bị trước khi lưu.");return}
+  let i=L.findIndex(o=>lab(g,o)===t);if(i<0){L.push({});i=L.length-1}L[i]=Object.assign({},S[g]);LS[g]=i}
+ else{if(LS[g]===""||LS[g]==null){alert("Hãy chọn một thiết bị trong danh sách để xóa.");return}
+  if(!confirm("Xóa thiết bị này khỏi danh sách?"))return;L.splice(+LS[g],1);LS[g]=""}
+ save();render()}
 const save=()=>{try{localStorage.setItem("ut-report-v2",JSON.stringify(S))}catch(e){}};
 
 function prodHTML(n){const p=`items.${n}.`,it=S.items[n];return `
@@ -156,9 +167,9 @@ $("doc").innerHTML=`
 <div class="g g4">${F("Khách hàng / Customer","cust")}${F("Ngày kiểm tra / Date","date","date")}${F("Số báo cáo / Report No (tự điền theo ngày)","no")}<label class="f"><span>Số lượng sản phẩm / Items</span><input id="nItems" type="number" min="1" max="50" value="${S.items.length}"></label></div>
 <h2>THÔNG TIN THIẾT BỊ / EQUIPMENT INFORMATION</h2>
 <div class="g g3">
- <div class="col"><b>Thiết bị siêu âm / UT machine</b>${F("Hãng / Brand","eq.brand")}${F("Kiểu / Model","eq.model")}${F("Số seri / Seri No","eq.sn")}${F("Cáp / Cable","eq.cable")}${F("Chất tiếp âm / Couplant","eq.couplant")}</div>
- <div class="col"><b>Đầu dò / Transducer probe</b>${F("Hãng / Brand","pr.brand")}${F("Kiểu / Model","pr.model")}${F("Số seri / Seri No","pr.sn")}${F("Tần số / Frequency","pr.freq")}${F("Kích thước biến tử / Size","pr.size")}</div>
- <div class="col"><b>Khối chuẩn / Calibration</b>${F("Khối chuẩn / Cal. block","cal.block")}${F("Số seri / Seri No","cal.sn")}${F("Khối đối chứng / Ref. block","cal.ref")}${F("Kỹ thuật / Technique","cal.tech")}${F("Phạm vi màn hình / Range","cal.range")}</div>
+ <div class="col"><b>Thiết bị siêu âm / UT machine</b>${sel("eq")}${F("Hãng / Brand","eq.brand")}${F("Kiểu / Model","eq.model")}${F("Số seri / Seri No","eq.sn")}${F("Cáp / Cable","eq.cable")}${F("Chất tiếp âm / Couplant","eq.couplant")}</div>
+ <div class="col"><b>Đầu dò / Transducer probe</b>${sel("pr")}${F("Hãng / Brand","pr.brand")}${F("Kiểu / Model","pr.model")}${F("Số seri / Seri No","pr.sn")}${F("Tần số / Frequency","pr.freq")}${F("Kích thước biến tử / Size","pr.size")}</div>
+ <div class="col"><b>Khối chuẩn / Calibration</b>${sel("cal")}${F("Khối chuẩn / Cal. block","cal.block")}${F("Số seri / Seri No","cal.sn")}${F("Khối đối chứng / Ref. block","cal.ref")}${F("Kỹ thuật / Technique","cal.tech")}${F("Phạm vi màn hình / Range","cal.range")}</div>
 </div>
 <datalist id="grades"><option value="Thép SCW480"><option value="Thép SCW550"><option value="Thép SCW620"><option value="Thép SCS13"><option value="Thép SCS14"><option value="Thép SCS16"><option value="Thép ASTM A216 WCB"><option value="Thép ASTM A351 CF8M"></datalist>
 ${S.items.map((_,n)=>prodHTML(n)).join("")}
@@ -203,9 +214,11 @@ document.addEventListener("input",e=>{const t=e.target,k=t.dataset.k;if(!k)retur
  save();if(t.dataset.pair)renderDefs(+k.split(".")[1])});
 document.addEventListener("change",e=>{const t=e.target;
  if(t.id==="nItems"){setCount(+t.value);return}
+ if(t.dataset.pick){const g=t.dataset.pick;LS[g]=t.value;if(t.value!==""){S[g]=Object.assign({},S.lib[g][+t.value]);save();render()}return}
  if(t.dataset.img!==undefined){const n=+t.dataset.img;[...t.files].forEach(f=>shrink(f,1400,d=>{S.items[n].imgs.push({src:d,cap:""});save();renderImgs(n)}));t.value="";return}
  const k=t.dataset.k;if(k&&/^items\.\d+\.zones\.\d+\.name$/.test(k)){const n=+k.split(".")[1];S.items[n].defects.forEach(d=>{if(d.zone===t.defaultValue)d.zone=t.value});save();renderDefs(n);t.defaultValue=t.value}});
 document.addEventListener("click",e=>{
+ const LB=e.target.closest("[data-lib]");if(LB){libAct(LB.dataset.lib);return}
  const b=e.target.closest("[data-del]");
  if(b){const p=b.dataset.del.split(".");const i=+p.pop();
   if(p.length===1&&!confirm("Xóa sản phẩm này cùng toàn bộ khuyết tật và hình ảnh?"))return;
@@ -253,7 +266,7 @@ function setCount(n){n=Math.max(1,Math.min(50,n||1));const a=S.items;
 $("gen").onclick=()=>show("rep");$("back").onclick=()=>show("edit");
 $("font").onchange=e=>{S.font=e.target.value;save();show("rep")};
 $("print").onclick=()=>window.print();
-$("new").onclick=()=>{if(confirm("Tạo phiếu mới? Giữ lại thông tin công ty, thiết bị; xóa toàn bộ sản phẩm, khuyết tật và hình ảnh.")){const n=DEF();["co1","co2","co3","co4","co5","logo","eq","pr","cal","insp","tech","appr","font"].forEach(k=>n[k]=S[k]);S=n;save();render()}};
+$("new").onclick=()=>{if(confirm("Tạo phiếu mới? Giữ lại thông tin công ty, thiết bị; xóa toàn bộ sản phẩm, khuyết tật và hình ảnh.")){const n=DEF();["co1","co2","co3","co4","co5","logo","eq","pr","cal","insp","tech","appr","font","lib"].forEach(k=>n[k]=S[k]);S=n;save();render()}};
 $("save").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download=((S.cust||"")+"_"+(S.items[0].name||"phieu-sieu-am")).replace(/[^\w\-]+/g,"_")+".json";a.click()};
 $("load").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{S=norm(JSON.parse(r.result));save();render()}catch(x){alert("File không hợp lệ.")}};r.readAsText(f)};
 render();$("font").value=S.font;show("edit");
