@@ -68,32 +68,49 @@ td.c{text-align:center}
 .ph .x{font:inherit;font-size:12px}
 .prod{margin-top:6px}
 @media print{.prod+.prod{break-before:page}}
+.bar select{width:auto;background:#fff;color:#14222c;border-radius:6px;padding:6px;border:0}
+#rep{font-family:"Times New Roman",Times,"Liberation Serif",serif;font-size:14px;line-height:1.35;color:#000}
+#rep table{font:inherit;margin:4px 0}#rep th,#rep td{border:1px solid #000;padding:3px 6px;text-align:left}
+#rep th{background:#f0f0f0}#rep .k{background:#f6f6f6;font-weight:600}#rep .ev td{text-align:center}
+#rep h1{font-size:21px;margin:12px 0 0}#rep .sub{font-size:14px}
+#rep h3{font-size:14px;margin:14px 0 4px;text-transform:uppercase}
+.rh{display:grid;grid-template-columns:130px 1fr 150px;gap:10px;align-items:center;border-bottom:2px solid #000;padding-bottom:8px}
+.rh img{width:100%}.rh .t{text-align:center}.rh .t b{font-size:16px}
+#rep section+section{margin-top:22px}#rep .cap{text-align:center;font-style:italic;font-size:12px}
+.sg{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-top:18px;gap:10px;break-inside:avoid}.sg .sp{height:70px}
+@media print{#rep{font-size:12pt}#rep .pb{break-before:page;margin-top:0}}
 </style>
 </head>
 <body>
 <div class="bar">
  <img src="Logo.png" alt="VICO"><b>Phiếu kiểm tra siêu âm</b>
- <button id="new">Phiếu mới</button>
- <button id="save">Lưu file</button>
- <label class="btn">Mở file<input type="file" id="load" accept=".json" hidden></label>
- <button class="p" id="print">In / Xuất PDF</button>
+ <button id="new" class="ve">Phiếu mới</button>
+ <button id="save" class="ve">Lưu file</button>
+ <label class="btn ve">Mở file<input type="file" id="load" accept=".json" hidden></label>
+ <button class="p ve" id="gen">Tạo báo cáo →</button>
+ <button id="back" class="vr">← Sửa dữ liệu</button>
+ <select id="font" class="vr"><option>Times New Roman</option><option>Arial</option><option>Cambria</option></select>
+ <button class="p vr" id="print">In / Xuất PDF</button>
 </div>
 <div class="paper" id="doc"></div>
+<div class="paper" id="rep" hidden></div>
 <script>
 const LOGO="Logo.png";
-const ITEM=(d,n)=>({name:"",date:d,mat:{grade:"Thép SCW480",surf:"Kim loại cơ bản / Base material",clean:"Chải sạch / Brushing",dwgno:"N/A",dwg:"Bản vẽ đính kèm / See attachment"},
+const TODAY=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+const gen=d=>"KSCL-"+(d||"").split("-").reverse().join("");
+const ITEM=()=>({name:"",mat:{grade:"Thép SCW480",surf:"Kim loại cơ bản / Base material",clean:"Chải sạch / Brushing",dwgno:"N/A",dwg:"Bản vẽ đính kèm / See attachment"},
  prod:{L:"",W:"",H:"",weight:"",qty:"1"},zones:[{name:"Vùng 1",L:"",W:"",H:"",scope:"Theo bản vẽ"}],defects:[],imgs:[],concl:""});
 const DEF=()=>({
  co1:"CÔNG TY TNHH THẮNG LỢI",co2:"NHÀ MÁY ĐÚC THÉP HỢP KIM CAO VICO",
  co3:"Địa chỉ: Số 5 - Đường N1 - CCN An Xá - TP. Nam Định - Nam Định",
  co4:"Tel: 0228 8606 088 * Mobi: 097 8564 468",co5:"Website: vicocasting.com * Email: thangloind@gmail.com",
- logo:"",no:"KSCL",cust:"",
+ logo:"",cust:"",date:TODAY,no:gen(TODAY),noAuto:true,font:"Times New Roman",
  eq:{brand:"OLYMPUS",model:"EP650-LX-EEE-K",sn:"23160120",cable:"BNC - LEMO",couplant:"Starch"},
  pr:{brand:"OLYMPUS",model:"0°",sn:"1516192",freq:"1 MHz",size:"Ø0.5”"},
  cal:{block:"I.I.W.V1",sn:"184722",ref:"Same material",tech:"Phản hồi / ECHO",range:""},
- items:[ITEM(new Date().toISOString().slice(0,10))],insp:"",tech:"",appr:""
+ items:[ITEM()],insp:"",tech:"",appr:""
 });
-const norm=s=>{s=Object.assign(DEF(),s);if(!s.items){const o=ITEM(s.date||"");["name","mat","prod","zones","defects","imgs","concl"].forEach(k=>{if(s[k]!==undefined)o[k]=s[k]});s.items=[o]}return s};
+const norm=s=>{s=Object.assign(DEF(),s);if(!s.items){const o=ITEM(s.date||"");["name","mat","prod","zones","defects","imgs","concl"].forEach(k=>{if(s[k]!==undefined)o[k]=s[k]});s.items=[o]}if(!s.no||s.no==="KSCL")s.no=gen(s.date);s.noAuto=s.no===gen(s.date);return s};
 let S=DEF();
 try{const s=localStorage.getItem("ut-report-v2");if(s)S=norm(JSON.parse(s))}catch(e){}
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
@@ -108,7 +125,7 @@ const save=()=>{try{localStorage.setItem("ut-report-v2",JSON.stringify(S))}catch
 function prodHTML(n){const p=`items.${n}.`,it=S.items[n];return `
 <section class="prod">
 <div class="ph"><b>Sản phẩm ${n+1} / Item ${n+1}</b>${S.items.length>1?`<button class="x" data-del="items.${n}" title="Xóa sản phẩm">✕ Xóa sản phẩm</button>`:""}</div>
-<div class="g g2">${F("Tên sản phẩm / Description",p+"name")}${F("Ngày kiểm tra / Date",p+"date","date")}</div>
+<div class="g">${F("Tên sản phẩm / Description",p+"name")}</div>
 <h2>THÔNG TIN VẬT LIỆU / MATERIAL INFORMATION</h2>
 <div class="g g3">${F("Mác vật liệu / Material grade",p+"mat.grade","text",'list="grades"')}${F("Điều kiện bề mặt / Surface",p+"mat.surf")}${F("Làm sạch / Cleaning",p+"mat.clean")}${F("Số bản vẽ / Drawing No",p+"mat.dwgno")}${F("Bản vẽ / Drawing",p+"mat.dwg")}</div>
 <h2>KÍCH THƯỚC SẢN PHẨM &amp; VÙNG KIỂM TRA / PRODUCT SIZE &amp; TEST ZONES</h2>
@@ -133,10 +150,10 @@ $("doc").innerHTML=`
 <div class="head">
  <div class="logo" id="logoBox" title="Bấm để đổi logo"><img src="${S.logo||LOGO}" alt="VICO"></div>
  <div class="c">${I("co1")}${I("co2")}${I("co3")}${I("co4")}${I("co5")}</div>
- <div class="f"><span>Số / No</span>${I("no")}</div>
+ <div></div>
 </div>
-<h1>PHIẾU KIỂM TRA KẾT QUẢ SIÊU ÂM</h1><div class="sub">ULTRASONIC TESTING RESULTS</div>
-<div class="g g2">${F("Khách hàng / Customer","cust")}<div class="f"><span>Số sản phẩm / Items</span><b style="padding:3px">${S.items.length}</b></div></div>
+<h2>THÔNG TIN CHUNG / GENERAL</h2>
+<div class="g g4">${F("Khách hàng / Customer","cust")}${F("Ngày kiểm tra / Date","date","date")}${F("Số báo cáo / Report No (tự điền theo ngày)","no")}<label class="f"><span>Số lượng sản phẩm / Items</span><input id="nItems" type="number" min="1" max="50" value="${S.items.length}"></label></div>
 <h2>THÔNG TIN THIẾT BỊ / EQUIPMENT INFORMATION</h2>
 <div class="g g3">
  <div class="col"><b>Thiết bị siêu âm / UT machine</b>${F("Hãng / Brand","eq.brand")}${F("Kiểu / Model","eq.model")}${F("Số seri / Seri No","eq.sn")}${F("Cáp / Cable","eq.cable")}${F("Chất tiếp âm / Couplant","eq.couplant")}</div>
@@ -145,7 +162,7 @@ $("doc").innerHTML=`
 </div>
 <datalist id="grades"><option value="Thép SCW480"><option value="Thép SCW550"><option value="Thép SCW620"><option value="Thép SCS13"><option value="Thép SCS14"><option value="Thép SCS16"><option value="Thép ASTM A216 WCB"><option value="Thép ASTM A351 CF8M"></datalist>
 ${S.items.map((_,n)=>prodHTML(n)).join("")}
-<button class="add" data-act="addP">+ Thêm sản phẩm</button>
+<button class="add" data-act="addP">+ Thêm sản phẩm</button> <button class="add" data-act="gen" style="background:#e8a317;border-style:solid;font-weight:600">Tạo báo cáo →</button>
 <div class="sig">
  <div>KIỂM ĐỊNH VIÊN<br>INSPECTOR${I("insp")}</div>
  <div>T. PHÒNG KSCL<br>TECHNICAL DEPARTMENT${I("tech")}</div>
@@ -180,9 +197,12 @@ function pick(cb){const i=document.createElement("input");i.type="file";i.accept
 
 document.addEventListener("input",e=>{const t=e.target,k=t.dataset.k;if(!k)return;
  set(k,t.type==="checkbox"?t.checked:t.value);
+ if(k==="date"&&S.noAuto){S.no=gen(S.date);const e2=document.querySelector('[data-k="no"]');if(e2)e2.value=S.no}
+ if(k==="no")S.noAuto=S.no===gen(S.date);
  if(t.dataset.pair&&t.checked)set(k.replace(/\w+$/,t.dataset.pair),false);
  save();if(t.dataset.pair)renderDefs(+k.split(".")[1])});
 document.addEventListener("change",e=>{const t=e.target;
+ if(t.id==="nItems"){setCount(+t.value);return}
  if(t.dataset.img!==undefined){const n=+t.dataset.img;[...t.files].forEach(f=>shrink(f,1400,d=>{S.items[n].imgs.push({src:d,cap:""});save();renderImgs(n)}));t.value="";return}
  const k=t.dataset.k;if(k&&/^items\.\d+\.zones\.\d+\.name$/.test(k)){const n=+k.split(".")[1];S.items[n].defects.forEach(d=>{if(d.zone===t.defaultValue)d.zone=t.value});save();renderDefs(n);t.defaultValue=t.value}});
 document.addEventListener("click",e=>{
@@ -191,18 +211,52 @@ document.addEventListener("click",e=>{
   if(p.length===1&&!confirm("Xóa sản phẩm này cùng toàn bộ khuyết tật và hình ảnh?"))return;
   get(p.join(".")).splice(i,1);save();
   const f=p[p.length-1];if(f==="defects")renderDefs(+p[1]);else if(f==="imgs")renderImgs(+p[1]);else render();return}
- const a=e.target.closest("[data-act]");if(!a)return;const n=+a.dataset.n,it=S.items[n];
- if(a.dataset.act==="addP"){S.items.push(ITEM(S.items.at(-1)?.date||new Date().toISOString().slice(0,10)));save();render();window.scrollTo(0,document.body.scrollHeight)}
+ const a=e.target.closest("[data-act]");if(!a)return;if(a.dataset.act==="gen")return show("rep");const n=+a.dataset.n,it=S.items[n];
+ if(a.dataset.act==="addP"){S.items.push(ITEM());save();render();window.scrollTo(0,document.body.scrollHeight)}
  if(a.dataset.act==="addZ"){it.zones.push({name:"Vùng "+(it.zones.length+1),L:"",W:"",H:"",scope:""});save();render()}
- if(a.dataset.act==="addD"){it.defects.push({zone:it.zones[0]?.name||"",type:"P",L:"",W:"",H:"",depth:"",qty:"1",acc:false,rej:false,date:it.date,note:""});save();renderDefs(n)}
+ if(a.dataset.act==="addD"){it.defects.push({zone:it.zones[0]?.name||"",type:"P",L:"",W:"",H:"",depth:"",qty:"1",acc:false,rej:false,date:S.date,note:""});save();renderDefs(n)}
  if(a.dataset.act==="auto"){const d=it.defects,r=d.some(x=>x.rej),ok=!d.length||d.every(x=>x.acc);
   it.concl=r?"Sản phẩm có khuyết tật vượt tiêu chuẩn, không đạt kiểm tra. / Sample has rejectable indications, rejected.":ok?"Sản phẩm đảm bảo tiêu chuẩn kỹ thuật xuất xưởng. / Samples have passed inspection.":"Có khuyết tật chưa được đánh giá chấp nhận / loại bỏ. / Some indications are not yet evaluated.";save();render()}
 });
+const fd=d=>d?d.split("-").reverse().join("/"):"";
+const v=x=>esc(x??"");
+const dm=(a,b,c)=>[a,b,c].filter(x=>x!==""&&x!=null).join(" × ");
+const kv=(t,r)=>`<table><tr><th colspan="2">${t}</th></tr>${r.map(x=>`<tr><td class="k">${x[0]}</td><td>${v(x[1])}</td></tr>`).join("")}</table>`;
+const r4=(a,b,c,d)=>`<tr><td class="k">${a}</td><td>${b}</td><td class="k">${c}</td><td>${d}</td></tr>`;
+function report(){const ck=b=>b?"☑":"☐";return `
+<div class="rh"><img src="${S.logo||LOGO}" alt=""><div class="t"><b>${v(S.co1)}</b><br>${v(S.co2)}<br>${v(S.co3)}<br>${v(S.co4)}<br>${v(S.co5)}</div><div>Số / No:<br><b>${v(S.no)}</b></div></div>
+<h1 style="text-align:center">PHIẾU KIỂM TRA KẾT QUẢ SIÊU ÂM</h1><div class="sub" style="text-align:center;font-weight:700">ULTRASONIC TESTING RESULTS</div>
+<p>1. Khách hàng / Customer: <b>${v(S.cust)}</b><br>2. Ngày kiểm tra / Date: <b>${fd(S.date)}</b><br>3. Số lượng sản phẩm / Items: <b>${S.items.length}</b></p>
+<h3>Thông tin thiết bị / Equipment information</h3>
+<div class="g g3">${kv("Thiết bị siêu âm / UT machine",[["Hãng / Brand",S.eq.brand],["Kiểu / Model",S.eq.model],["Số seri / Seri No",S.eq.sn],["Cáp / Cable",S.eq.cable],["Chất tiếp âm / Couplant",S.eq.couplant]])}${kv("Đầu dò / Transducer probe",[["Hãng / Brand",S.pr.brand],["Kiểu / Model",S.pr.model],["Số seri / Seri No",S.pr.sn],["Tần số / Frequency",S.pr.freq],["Kích thước / Size",S.pr.size]])}${kv("Khối chuẩn / Calibration",[["Khối chuẩn / Cal. block",S.cal.block],["Số seri / Seri No",S.cal.sn],["Khối đối chứng / Ref. block",S.cal.ref],["Kỹ thuật / Technique",S.cal.tech],["Phạm vi / Range",S.cal.range]])}</div>
+${S.items.map((it,n)=>`<section class="${n?"pb":""}">
+<h3>Sản phẩm ${n+1} / Item ${n+1}: ${v(it.name)}</h3>
+<table>${r4("Mác vật liệu / Material",v(it.mat.grade),"Số bản vẽ / Drawing No",v(it.mat.dwgno))}${r4("Điều kiện bề mặt / Surface",v(it.mat.surf),"Bản vẽ / Drawing",v(it.mat.dwg))}${r4("Làm sạch / Cleaning",v(it.mat.clean),"Số lượng / Qty",v(it.prod.qty))}${r4("Kích thước D×R×C / Size (mm)",dm(it.prod.L,it.prod.W,it.prod.H),"Khối lượng / Weight (kg)",v(it.prod.weight))}</table>
+<h3>Vùng kiểm tra / Test zones</h3>
+<table><tr><th>Vùng / Zone</th><th>Kích thước D×R×C (mm)</th><th>Phạm vi kiểm tra / Scope</th></tr>${it.zones.map(z=>`<tr><td>${v(z.name)}</td><td>${dm(z.L,z.W,z.H)}</td><td>${v(z.scope)}</td></tr>`).join("")}</table>
+<h3>Đánh giá khuyết tật / Evaluation</h3>
+<table class="ev"><tr><th rowspan="2">TT</th><th rowspan="2">Vùng</th><th colspan="5">Khuyết tật / Indication (mm)</th><th rowspan="2">SL</th><th colspan="2">Đánh giá</th><th rowspan="2">Ngày KT</th><th rowspan="2">Ghi chú</th></tr><tr><th>Loại</th><th>Dài</th><th>Rộng</th><th>Cao</th><th>Sâu</th><th>Acc</th><th>Rej</th></tr>
+${it.defects.map((d,i)=>`<tr><td>${i+1}</td><td>${v(d.zone)}</td><td>${d.type}</td><td>${v(d.L)}</td><td>${v(d.W)}</td><td>${v(d.H)}</td><td>${v(d.depth)}</td><td>${v(d.qty)}</td><td>${ck(d.acc)}</td><td>${ck(d.rej)}</td><td>${fd(d.date)}</td><td>${v(d.note)}</td></tr>`).join("")||'<tr><td colspan="12">Không phát hiện khuyết tật / No indication found</td></tr>'}</table>
+${it.imgs.length?`<h3>Hình ảnh / Photos</h3><div class="imgs">${it.imgs.map(m=>`<div class="im"><img src="${m.src}"><div class="cap">${v(m.cap)}</div></div>`).join("")}</div>`:""}
+<p><b>Kết luận / Conclusion:</b> ${v(it.concl)}</p></section>`).join("")}
+<div class="legend" style="margin-top:14px"><span>Acc: Chấp nhận / Acceptable</span><span>SK: Co ngót / Shrinkage</span><span>C: Nứt / Crack</span><span>P: Rỗ khí / Porosity</span><span>Rej: Loại bỏ / Reject</span><span>SI: Ngậm xỉ / Slag Inclusion</span><span>La: Tách lớp / Lamination</span></div>
+<div class="sg"><div>KIỂM ĐỊNH VIÊN<br>INSPECTOR<div class="sp"></div><b>${v(S.insp)}</b></div><div>T. PHÒNG KSCL<br>TECHNICAL DEPARTMENT<div class="sp"></div><b>${v(S.tech)}</b></div><div>PHÊ DUYỆT<br>APPROVED<div class="sp"></div><b>${v(S.appr)}</b></div></div>`}
+function show(m){$("doc").hidden=m!=="edit";$("rep").hidden=m!=="rep";
+ document.querySelectorAll(".ve").forEach(e=>e.style.display=m==="edit"?"":"none");
+ document.querySelectorAll(".vr").forEach(e=>e.style.display=m==="rep"?"":"none");
+ if(m==="rep"){$("rep").innerHTML=report();$("rep").style.fontFamily=`"${S.font}",Times,"Liberation Serif",serif`}
+ window.scrollTo(0,0)}
+function setCount(n){n=Math.max(1,Math.min(50,n||1));const a=S.items;
+ if(n<a.length){const del=a.slice(n);if(del.some(x=>x.name||x.defects.length||x.imgs.length)&&!confirm("Giảm số lượng sẽ xóa "+del.length+" sản phẩm ở cuối cùng với dữ liệu của chúng. Tiếp tục?")){render();return}a.length=n}
+ else while(a.length<n)a.push(ITEM());
+ save();render()}
+$("gen").onclick=()=>show("rep");$("back").onclick=()=>show("edit");
+$("font").onchange=e=>{S.font=e.target.value;save();show("rep")};
 $("print").onclick=()=>window.print();
-$("new").onclick=()=>{if(confirm("Tạo phiếu mới? Giữ lại thông tin công ty, thiết bị; xóa toàn bộ sản phẩm, khuyết tật và hình ảnh.")){const n=DEF();["co1","co2","co3","co4","co5","logo","eq","pr","cal","insp","tech","appr"].forEach(k=>n[k]=S[k]);S=n;save();render()}};
+$("new").onclick=()=>{if(confirm("Tạo phiếu mới? Giữ lại thông tin công ty, thiết bị; xóa toàn bộ sản phẩm, khuyết tật và hình ảnh.")){const n=DEF();["co1","co2","co3","co4","co5","logo","eq","pr","cal","insp","tech","appr","font"].forEach(k=>n[k]=S[k]);S=n;save();render()}};
 $("save").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download=((S.cust||"")+"_"+(S.items[0].name||"phieu-sieu-am")).replace(/[^\w\-]+/g,"_")+".json";a.click()};
 $("load").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{S=norm(JSON.parse(r.result));save();render()}catch(x){alert("File không hợp lệ.")}};r.readAsText(f)};
-render();
+render();$("font").value=S.font;show("edit");
 </script>
 </body>
 </html>
