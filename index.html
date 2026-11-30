@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" href="favicon.png">
+<title>Phiếu kiểm tra siêu âm vật đúc</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#dfe4e8;--bar:#1f3a4d;--barink:#fff;--ink:#14222c;--line:#8a98a3;--soft:#eef2f5;--acc:#1b7f5c;--rej:#b3261e;--btn:#2d7d9a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10171c;--bar:#0b2230;}}
+:root[data-theme="dark"]{--bg:#10171c;--bar:#0b2230}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:13px/1.4 "Be Vietnam Pro",system-ui,sans-serif;color:var(--ink)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bar);color:var(--barink);display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 12px}
+.bar b{margin-right:auto;font-weight:600}
+.bar button,.bar label.btn{background:var(--btn);color:#fff;border:0;border-radius:6px;padding:7px 12px;font:inherit;cursor:pointer}
+.bar button:hover,.bar label.btn:hover{filter:brightness(1.15)}
+.bar button.p{background:#e8a317;color:#1b1400;font-weight:600}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bar);z-index:10}
+.paper{background:#fff;color:#14222c;max-width:900px;margin:14px auto;padding:22px 26px;box-shadow:0 2px 14px #0004;overflow-x:auto}
+input,select,textarea{font:inherit;color:inherit;border:0;border-bottom:1px dotted var(--line);background:transparent;padding:2px 3px;width:100%;min-width:0;border-radius:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #2d7d9a;background:#f2f9fc}
+textarea{resize:vertical;border:1px dotted var(--line)}
+.head{display:grid;grid-template-columns:120px 1fr 190px;gap:10px;align-items:center;border-bottom:2px solid #14222c;padding-bottom:8px}
+.head .c input{text-align:center;border:0}
+.head .c input:first-child{font-weight:700;font-size:15px}
+.logo{height:70px;border:1px dashed var(--line);display:grid;place-items:center;font-size:10px;text-align:center;cursor:pointer;overflow:hidden}
+.logo img{max-width:100%;max-height:100%}
+h1{text-align:center;font-size:17px;margin:12px 0 0}
+.sub{text-align:center;font-weight:600;margin-bottom:8px}
+h2{background:#1f3a4d;color:#fff;font-size:12px;margin:14px 0 6px;padding:4px 8px;font-weight:600}
+.g{display:grid;gap:6px 14px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.f{display:flex;flex-direction:column;font-size:11px}.f span{color:#4b5b66}
+.f input,.f select{font-size:13px}
+.col{border:1px solid var(--line);padding:6px 8px}.col>b{display:block;font-size:11px;margin-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th,td{border:1px solid var(--line);padding:2px;vertical-align:middle}
+th{background:var(--soft);font-weight:600;text-align:center;padding:4px 2px}
+td input,td select{border:0;text-align:center}
+td.c{text-align:center}
+.x{background:none;border:0;color:var(--rej);cursor:pointer;font-size:15px}
+.add{margin:6px 0;background:var(--soft);border:1px dashed var(--line);border-radius:6px;padding:5px 12px;cursor:pointer;font:inherit;color:#14222c}
+.imgs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.im{border:1px solid var(--line);padding:4px;break-inside:avoid;position:relative}
+.im img{width:100%;max-height:300px;object-fit:contain;display:block}
+.im .x{position:absolute;top:2px;right:4px;background:#fff;border-radius:50%}
+.sig{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-top:14px;gap:10px}
+.sig div{min-height:90px;display:flex;flex-direction:column}.sig input{text-align:center;margin-top:auto;font-weight:600}
+.legend{font-size:11px;display:grid;grid-template-columns:repeat(4,1fr);gap:2px 8px;color:#33434e}
+.rj{accent-color:var(--rej)}.ac{accent-color:var(--acc)}
+.sum{font-size:12px;margin-top:6px}
+@media (max-width:700px){.g3,.g4,.g2,.head,.imgs,.legend{grid-template-columns:1fr 1fr}.paper{padding:12px}}
+@media print{
+ @page{size:A4;margin:10mm}
+ body{background:#fff}.bar,body::before,.add,.x,.noprint{display:none!important}
+ .paper{box-shadow:none;margin:0;padding:0;max-width:none;overflow:visible}
+ input,select,textarea{border:0!important;appearance:none;-webkit-appearance:none;background:none!important}
+ .logo{border:0}
+ h2,th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ tr{break-inside:avoid}
+}
+.bar img{height:30px;background:#fff;border-radius:5px;padding:2px 4px}
+.logo{border:0!important;cursor:pointer}
+.ph{display:flex;justify-content:space-between;align-items:center;background:var(--soft);border-left:4px solid #e8a317;padding:5px 10px;margin-top:18px;font-size:14px}
+.ph .x{font:inherit;font-size:12px}
+.prod{margin-top:6px}
+@media print{.prod+.prod{break-before:page}}
+</style>
+</head>
+<body>
+<div class="bar">
+ <img src="Logo.png" alt="VICO"><b>Phiếu kiểm tra siêu âm</b>
+ <button id="new">Phiếu mới</button>
+ <button id="save">Lưu file</button>
+ <label class="btn">Mở file<input type="file" id="load" accept=".json" hidden></label>
+ <button class="p" id="print">In / Xuất PDF</button>
+</div>
+<div class="paper" id="doc"></div>
+<script>
+const LOGO="Logo.png";
+const ITEM=(d,n)=>({name:"",date:d,mat:{grade:"Thép SCW480",surf:"Kim loại cơ bản / Base material",clean:"Chải sạch / Brushing",dwgno:"N/A",dwg:"Bản vẽ đính kèm / See attachment"},
+ prod:{L:"",W:"",H:"",weight:"",qty:"1"},zones:[{name:"Vùng 1",L:"",W:"",H:"",scope:"Theo bản vẽ"}],defects:[],imgs:[],concl:""});
+const DEF=()=>({
+ co1:"CÔNG TY TNHH THẮNG LỢI",co2:"NHÀ MÁY ĐÚC THÉP HỢP KIM CAO VICO",
+ co3:"Địa chỉ: Số 5 - Đường N1 - CCN An Xá - TP. Nam Định - Nam Định",
+ co4:"Tel: 0228 8606 088 * Mobi: 097 8564 468",co5:"Website: vicocasting.com * Email: thangloind@gmail.com",
+ logo:"",no:"KSCL",cust:"",
+ eq:{brand:"OLYMPUS",model:"EP650-LX-EEE-K",sn:"23160120",cable:"BNC - LEMO",couplant:"Starch"},
+ pr:{brand:"OLYMPUS",model:"0°",sn:"1516192",freq:"1 MHz",size:"Ø0.5”"},
+ cal:{block:"I.I.W.V1",sn:"184722",ref:"Same material",tech:"Phản hồi / ECHO",range:""},
+ items:[ITEM(new Date().toISOString().slice(0,10))],insp:"",tech:"",appr:""
+});
+const norm=s=>{s=Object.assign(DEF(),s);if(!s.items){const o=ITEM(s.date||"");["name","mat","prod","zones","defects","imgs","concl"].forEach(k=>{if(s[k]!==undefined)o[k]=s[k]});s.items=[o]}return s};
+let S=DEF();
+try{const s=localStorage.getItem("ut-report-v2");if(s)S=norm(JSON.parse(s))}catch(e){}
+const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const $=id=>document.getElementById(id);
+const get=k=>k.split(".").reduce((o,p)=>o?.[p],S);
+const set=(k,v)=>{const a=k.split(".");const l=a.pop();a.reduce((o,p)=>o[p],S)[l]=v};
+const I=(k,t="text",x="")=>`<input data-k="${k}" type="${t}" value="${esc(get(k))}" ${x}>`;
+const F=(l,k,t,x)=>`<label class="f"><span>${l}</span>${I(k,t,x)}</label>`;
+const TYPES=[["SK","Co ngót / Shrinkage"],["SI","Ngậm xỉ / Slag Inclusion"],["C","Nứt / Crack"],["P","Rỗ khí / Porosity"],["La","Tách lớp / Lamination"]];
+const save=()=>{try{localStorage.setItem("ut-report-v2",JSON.stringify(S))}catch(e){}};
+
+function prodHTML(n){const p=`items.${n}.`,it=S.items[n];return `
+<section class="prod">
+<div class="ph"><b>Sản phẩm ${n+1} / Item ${n+1}</b>${S.items.length>1?`<button class="x" data-del="items.${n}" title="Xóa sản phẩm">✕ Xóa sản phẩm</button>`:""}</div>
+<div class="g g2">${F("Tên sản phẩm / Description",p+"name")}${F("Ngày kiểm tra / Date",p+"date","date")}</div>
+<h2>THÔNG TIN VẬT LIỆU / MATERIAL INFORMATION</h2>
+<div class="g g3">${F("Mác vật liệu / Material grade",p+"mat.grade","text",'list="grades"')}${F("Điều kiện bề mặt / Surface",p+"mat.surf")}${F("Làm sạch / Cleaning",p+"mat.clean")}${F("Số bản vẽ / Drawing No",p+"mat.dwgno")}${F("Bản vẽ / Drawing",p+"mat.dwg")}</div>
+<h2>KÍCH THƯỚC SẢN PHẨM &amp; VÙNG KIỂM TRA / PRODUCT SIZE &amp; TEST ZONES</h2>
+<div class="g g4">${F("Dài / Length (mm)",p+"prod.L","number")}${F("Rộng / Width (mm)",p+"prod.W","number")}${F("Cao–dày / Height (mm)",p+"prod.H","number")}${F("Khối lượng / Weight (kg)",p+"prod.weight","number")}${F("Số lượng / Qty",p+"prod.qty","number")}</div>
+<table style="margin-top:8px"><thead><tr><th>Vùng / Zone</th><th>Dài (mm)</th><th>Rộng (mm)</th><th>Cao (mm)</th><th>Phạm vi kiểm tra / Test scope</th><th class="noprint" style="width:26px"></th></tr></thead><tbody>
+${it.zones.map((z,i)=>{const k=`${p}zones.${i}.`;return `<tr><td>${I(k+"name")}</td><td>${I(k+"L","number")}</td><td>${I(k+"W","number")}</td><td>${I(k+"H","number")}</td><td>${I(k+"scope")}</td><td class="noprint">${it.zones.length>1?`<button class="x" data-del="${p}zones.${i}" title="Xóa vùng">✕</button>`:""}</td></tr>`}).join("")}
+</tbody></table><button class="add" data-act="addZ" data-n="${n}">+ Thêm vùng kiểm tra</button>
+<h2>ĐÁNH GIÁ KHUYẾT TẬT / EVALUATION</h2>
+<div id="defs${n}"></div>
+<button class="add" data-act="addD" data-n="${n}">+ Thêm khuyết tật</button>
+<div class="legend"><span>Acc: Chấp nhận / Acceptable</span><span>SK: Co ngót / Shrinkage</span><span>C: Nứt / Crack</span><span>P: Rỗ khí / Porosity</span><span>Rej: Loại bỏ / Reject</span><span>SI: Ngậm xỉ / Slag Inclusion</span><span>La: Tách lớp / Lamination</span></div>
+<h2>HÌNH ẢNH / PHOTOS</h2>
+<div class="imgs" id="imgs${n}"></div>
+<label class="add noprint" style="display:inline-block">+ Chèn hình ảnh<input type="file" data-img="${n}" accept="image/*" multiple hidden></label>
+<h2>KẾT LUẬN / CONCLUSION</h2>
+<textarea data-k="${p}concl" rows="2" placeholder="Nhập kết luận hoặc bấm “Tự động kết luận”">${esc(it.concl)}</textarea>
+<button class="add" data-act="auto" data-n="${n}">Tự động kết luận</button>
+</section>`}
+
+function render(){
+$("doc").innerHTML=`
+<div class="head">
+ <div class="logo" id="logoBox" title="Bấm để đổi logo"><img src="${S.logo||LOGO}" alt="VICO"></div>
+ <div class="c">${I("co1")}${I("co2")}${I("co3")}${I("co4")}${I("co5")}</div>
+ <div class="f"><span>Số / No</span>${I("no")}</div>
+</div>
+<h1>PHIẾU KIỂM TRA KẾT QUẢ SIÊU ÂM</h1><div class="sub">ULTRASONIC TESTING RESULTS</div>
+<div class="g g2">${F("Khách hàng / Customer","cust")}<div class="f"><span>Số sản phẩm / Items</span><b style="padding:3px">${S.items.length}</b></div></div>
+<h2>THÔNG TIN THIẾT BỊ / EQUIPMENT INFORMATION</h2>
+<div class="g g3">
+ <div class="col"><b>Thiết bị siêu âm / UT machine</b>${F("Hãng / Brand","eq.brand")}${F("Kiểu / Model","eq.model")}${F("Số seri / Seri No","eq.sn")}${F("Cáp / Cable","eq.cable")}${F("Chất tiếp âm / Couplant","eq.couplant")}</div>
+ <div class="col"><b>Đầu dò / Transducer probe</b>${F("Hãng / Brand","pr.brand")}${F("Kiểu / Model","pr.model")}${F("Số seri / Seri No","pr.sn")}${F("Tần số / Frequency","pr.freq")}${F("Kích thước biến tử / Size","pr.size")}</div>
+ <div class="col"><b>Khối chuẩn / Calibration</b>${F("Khối chuẩn / Cal. block","cal.block")}${F("Số seri / Seri No","cal.sn")}${F("Khối đối chứng / Ref. block","cal.ref")}${F("Kỹ thuật / Technique","cal.tech")}${F("Phạm vi màn hình / Range","cal.range")}</div>
+</div>
+<datalist id="grades"><option value="Thép SCW480"><option value="Thép SCW550"><option value="Thép SCW620"><option value="Thép SCS13"><option value="Thép SCS14"><option value="Thép SCS16"><option value="Thép ASTM A216 WCB"><option value="Thép ASTM A351 CF8M"></datalist>
+${S.items.map((_,n)=>prodHTML(n)).join("")}
+<button class="add" data-act="addP">+ Thêm sản phẩm</button>
+<div class="sig">
+ <div>KIỂM ĐỊNH VIÊN<br>INSPECTOR${I("insp")}</div>
+ <div>T. PHÒNG KSCL<br>TECHNICAL DEPARTMENT${I("tech")}</div>
+ <div>PHÊ DUYỆT<br>APPROVED${I("appr")}</div>
+</div>`;
+S.items.forEach((_,n)=>{renderDefs(n);renderImgs(n)});
+$("logoBox").onclick=()=>pick(f=>shrink(f,500,d=>{S.logo=d;save();render()}));
+}
+
+function renderDefs(n){
+const it=S.items[n],zs=it.zones.map(z=>z.name);
+$("defs"+n).innerHTML=`<table><thead>
+<tr><th rowspan="2">TT</th><th rowspan="2">Vùng<br>Zone</th><th colspan="5">Khuyết tật / Indication (mm)</th><th rowspan="2">SL<br>Qty</th><th colspan="2">Đánh giá / Eval.</th><th rowspan="2">Ngày kiểm tra<br>Date</th><th rowspan="2">Ghi chú<br>Remark</th><th class="noprint" rowspan="2"></th></tr>
+<tr><th>Loại<br>Type</th><th>Dài<br>L</th><th>Rộng<br>W</th><th>Cao<br>H</th><th>Sâu từ mặt đo<br>Depth</th><th>Acc</th><th>Rej</th></tr></thead><tbody>
+${it.defects.map((d,i)=>{const k=`items.${n}.defects.${i}.`;const zl=zs.includes(d.zone)?zs:[d.zone,...zs];
+return `<tr><td class="c" style="width:26px">${i+1}</td>
+<td><select data-k="${k}zone">${zl.map(z=>`<option ${z===d.zone?"selected":""}>${esc(z)}</option>`).join("")}</select></td>
+<td><select data-k="${k}type">${TYPES.map(t=>`<option value="${t[0]}" title="${t[1]}" ${t[0]===d.type?"selected":""}>${t[0]}</option>`).join("")}</select></td>
+<td>${I(k+"L","number")}</td><td>${I(k+"W","number")}</td><td>${I(k+"H","number")}</td><td>${I(k+"depth","number")}</td><td style="width:40px">${I(k+"qty","number")}</td>
+<td class="c"><input type="checkbox" class="ac" data-k="${k}acc" data-pair="rej" ${d.acc?"checked":""}></td>
+<td class="c"><input type="checkbox" class="rj" data-k="${k}rej" data-pair="acc" ${d.rej?"checked":""}></td>
+<td>${I(k+"date","date")}</td><td>${I(k+"note")}</td>
+<td class="noprint"><button class="x" data-del="items.${n}.defects.${i}" title="Xóa dòng">✕</button></td></tr>`}).join("")||`<tr><td colspan="13" class="c" style="padding:10px;color:#6b7a85">Chưa có khuyết tật. Bấm “+ Thêm khuyết tật” bên dưới; nếu không có khuyết tật thì để trống.</td></tr>`}
+</tbody></table>
+<div class="sum">Tổng: ${it.defects.length} khuyết tật · Chấp nhận: ${it.defects.filter(d=>d.acc).length} · Loại bỏ: ${it.defects.filter(d=>d.rej).length}</div>`;
+}
+function renderImgs(n){
+$("imgs"+n).innerHTML=S.items[n].imgs.map((m,i)=>`<div class="im"><img src="${m.src}"><button class="x" data-del="items.${n}.imgs.${i}" title="Xóa ảnh">✕</button>${I(`items.${n}.imgs.${i}.cap`,"text",'placeholder="Chú thích ảnh"')}</div>`).join("");
+}
+function shrink(file,max,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.82))};im.src=r.result};r.readAsDataURL(file)}
+function pick(cb){const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=()=>i.files[0]&&cb(i.files[0]);i.click()}
+
+document.addEventListener("input",e=>{const t=e.target,k=t.dataset.k;if(!k)return;
+ set(k,t.type==="checkbox"?t.checked:t.value);
+ if(t.dataset.pair&&t.checked)set(k.replace(/\w+$/,t.dataset.pair),false);
+ save();if(t.dataset.pair)renderDefs(+k.split(".")[1])});
+document.addEventListener("change",e=>{const t=e.target;
+ if(t.dataset.img!==undefined){const n=+t.dataset.img;[...t.files].forEach(f=>shrink(f,1400,d=>{S.items[n].imgs.push({src:d,cap:""});save();renderImgs(n)}));t.value="";return}
+ const k=t.dataset.k;if(k&&/^items\.\d+\.zones\.\d+\.name$/.test(k)){const n=+k.split(".")[1];S.items[n].defects.forEach(d=>{if(d.zone===t.defaultValue)d.zone=t.value});save();renderDefs(n);t.defaultValue=t.value}});
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-del]");
+ if(b){const p=b.dataset.del.split(".");const i=+p.pop();
+  if(p.length===1&&!confirm("Xóa sản phẩm này cùng toàn bộ khuyết tật và hình ảnh?"))return;
+  get(p.join(".")).splice(i,1);save();
+  const f=p[p.length-1];if(f==="defects")renderDefs(+p[1]);else if(f==="imgs")renderImgs(+p[1]);else render();return}
+ const a=e.target.closest("[data-act]");if(!a)return;const n=+a.dataset.n,it=S.items[n];
+ if(a.dataset.act==="addP"){S.items.push(ITEM(S.items.at(-1)?.date||new Date().toISOString().slice(0,10)));save();render();window.scrollTo(0,document.body.scrollHeight)}
+ if(a.dataset.act==="addZ"){it.zones.push({name:"Vùng "+(it.zones.length+1),L:"",W:"",H:"",scope:""});save();render()}
+ if(a.dataset.act==="addD"){it.defects.push({zone:it.zones[0]?.name||"",type:"P",L:"",W:"",H:"",depth:"",qty:"1",acc:false,rej:false,date:it.date,note:""});save();renderDefs(n)}
+ if(a.dataset.act==="auto"){const d=it.defects,r=d.some(x=>x.rej),ok=!d.length||d.every(x=>x.acc);
+  it.concl=r?"Sản phẩm có khuyết tật vượt tiêu chuẩn, không đạt kiểm tra. / Sample has rejectable indications, rejected.":ok?"Sản phẩm đảm bảo tiêu chuẩn kỹ thuật xuất xưởng. / Samples have passed inspection.":"Có khuyết tật chưa được đánh giá chấp nhận / loại bỏ. / Some indications are not yet evaluated.";save();render()}
+});
+$("print").onclick=()=>window.print();
+$("new").onclick=()=>{if(confirm("Tạo phiếu mới? Giữ lại thông tin công ty, thiết bị; xóa toàn bộ sản phẩm, khuyết tật và hình ảnh.")){const n=DEF();["co1","co2","co3","co4","co5","logo","eq","pr","cal","insp","tech","appr"].forEach(k=>n[k]=S[k]);S=n;save();render()}};
+$("save").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download=((S.cust||"")+"_"+(S.items[0].name||"phieu-sieu-am")).replace(/[^\w\-]+/g,"_")+".json";a.click()};
+$("load").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{S=norm(JSON.parse(r.result));save();render()}catch(x){alert("File không hợp lệ.")}};r.readAsText(f)};
+render();
+</script>
+</body>
+</html>
